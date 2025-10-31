@@ -1,0 +1,6 @@
+item = input('Enter name of product: ')
+cost = eval(input('Enter the cost: '))
+qunt = eval(input('Enter Quantity: '))
+print('Total cost: ', cost * qunt)
+print('10% Discount: ', (cost * qunt) * 0.10 )
+print('Final price: ', cost *qunt - (cost * qunt) * 0.10)

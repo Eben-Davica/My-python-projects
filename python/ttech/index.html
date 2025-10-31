@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>T-TECK Academy</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        /* Chat Icon */
+        #chatToggle {
+            position:fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #3b82f6; /* Blue to match site buttons */
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s;
+            animation: float 2s ease-in-out infinite;
+            z-index: 1000;
+        }
+
+        #chatToggle:hover {
+            background-color: #2563eb;
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Chat Popup */
+        #chatPopup {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 320px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        #chatPopup .header {
+            background-color: #3b82f6;
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+
+        #chatPopup .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #chatMessages {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 16px;
+            background-color: #f9fafb;
+        }
+
+        #chatMessages .user-message {
+            text-align: right;
+            margin-bottom: 8px;
+        }
+
+        #chatMessages .user-message p {
+            display: inline-block;
+            background-color: #4d6f86; /* Light blue for user messages */
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        #chatMessages .ai-message,
+        #chatMessages .admin-message {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+
+        #chatMessages .ai-message p,
+        #chatMessages .admin-message p {
+            display: inline-block;
+            background-color: #3b82f6;
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        #chatPopup .input-area {
+            padding: 16px;
+            border-top: 1px solid #e5e7eb;
+            background-color: white;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            display: flex;           /* Add this */
+            align-items: center;     /* Add this */
+            gap: 8px;                /* Optional: space between input and button */
+        }
+
+        #chatInput {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            /* Remove margin-bottom to align with button */
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        #sendMessage {
+            background: #fff;           /* White background for sheet look */
+            color: #25d366;             /* Plane color */
+            border: 1px solid #25d366;  /* Green border */
+            border-radius: 8px;         /* Slightly rounded corners */
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: none;           /* Remove shadow for flat look */
+            cursor: pointer;
+            transition: background 0.2s, border 0.2s, transform 0.15s;
+            margin-left: 8px;
+            outline: none;
+            padding: 0;
+        }
+
+        #sendMessage:hover, #sendMessage:focus {
+            background: #f0fdf4;
+            border-color: #128c7e;
+            transform: scale(1.08);
+        }
+
+        #sendMessage svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        /* Hide chat popup by default */
+        #chatPopup.hidden {
+            display: none;
+        }
+
+        /* Scrollbar styling */
+        #chatMessages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chatMessages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #chatMessages::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+
+        #chatMessages::-webkit-scrollbar-thumb:hover {
+            background: #2563eb;
+        }
+        
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">T-TECK</a>
+        <nav>
+ <div class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+      &#9776; </div>
+            <ul id="nav-links">
+               
+                <li><a href="#">Home</a></li>
+                <li><a href="#courses">Courses</a></li>
+                <li><a href="#instructors">Instructors</a></li>
+                <li><a href="#contact">Enroll</a></li>
+                <li><a href="#blog">Blog</a></li>
+                 <li><a href="registration.html" class="nav-btn-auth">Login / Register</a></li>
+            </ul>
+            <button id="theme-toggle" aria-label="Toggle theme" style="margin-left: 20px;">
+                    🌙
+                </button>
+        </nav>
+        
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="slides" id="slides">
+            <div class="slide active"><img src="images/c2.jpg" alt="Slide 1"></div>
+            <div class="slide"><img src="images/l1.png" alt="Slide 2"></div>
+            <div class="slide"><img src="images/l2.png" alt="Slide 3"></div>
+        </div>
+        <div class="hero-text" >
+            <h1 class="glitch" data-text="T-Technologies">T-Technologies</h1>
+            <p>Building the future through code and innovation</p>
+            <a href="#courses" class="hero-btn">Discover Courses</a>
+        </div>
+        <button class="nav-btn prev" id="prevBtn" aria-label="Previous Slide">❮</button>
+        <button class="nav-btn next" id="nextBtn" aria-label="Next Slide">❯</button>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses" class="section">
+        <h2 class="section-title" data-aos="fade-up">Our Courses</h2>
+        <div class="course-list">
+            <div class="course-card" data-aos="fade-up" data-aos-delay="100">
+                <h3>Web Development</h3>
+                <p>Build sites using HTML, CSS, JavaScript, and frameworks like React.</p>
+            </div>
+            <div class="course-card" data-aos="fade-up" data-aos-delay="200">
+                <h3>Cybersecurity</h3>
+                <p>Learn ethical hacking, network security, and defense against threats.</p>
+            </div>
+            <div class="course-card" data-aos="fade-up" data-aos-delay="300">
+                <h3>Software Development</h3>
+                <p>Master Python, Java, C# and development best practices.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instructors Section -->
+    <section id="instructors" class="section">
+        <h2 class="section-title" data-aos="fade-up">Meet Our Instructors</h2>
+        <div class="instructor-grid">
+            <div class="instructor-card" data-aos="fade-right">
+                <img src="images/img1.jpg" alt="Jane Doe">
+                <h4>Jane Doe</h4>
+                <p>Senior Web Developer</p>
+            </div>
+            <div class="instructor-card" data-aos="fade-left">
+                <img src="images/l1.png" alt="John Smith">
+                <h4>John Smith</h4>
+                <p>Cybersecurity Expert</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enroll Form Section -->
+    <section id="contact" class="section">
+        <h2 class="section-title" data-aos="fade-up">Enroll Now</h2>
+        <form id="enrollForm" class="contact-form" action="https://formspree.io/f/your-form-id" method="POST" data-aos="zoom-in-up">
+            <input type="text" name="name" placeholder="Your Name" required />
+            <input type="email" name="email" placeholder="Your Email" required />
+            <select name="course" required>
+                <option value="">Select a course</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Software Development">Software Development</option>
+            </select>
+            <textarea name="message" placeholder="Message (optional)"></textarea>
+            <button type="submit">Submit</button>
+        </form>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog" class="section">
+        <h2 class="section-title" data-aos="fade-up">Latest News</h2>
+        <div class="course-list">
+            <div class="course-card" data-aos="flip-left">
+                <h3>Why Cybersecurity Matters in 2025</h3>
+                <p>Cyber threats are rising. Discover career opportunities and challenges.</p>
+            </div>
+            <div class="course-card" data-aos="flip-right" data-aos-delay="100">
+                <h3>Top 5 JavaScript Frameworks</h3>
+                <p>React, Vue, Angular & more. What should you learn first?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Icon and Popup -->
+    <div>
+        <button id="chatToggle" aria-label="Open chat">
+            <!-- Stylish AI Assistant SVG Icon -->
+<svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="aiGradient" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="24" r="20" fill="url(#aiGradient)" />
+  <ellipse cx="24" cy="28" rx="10" ry="6" fill="#fff" opacity="0.15"/>
+  <rect x="14" y="14" width="20" height="16" rx="10" fill="#fff" opacity="0.9"/>
+  <circle cx="19" cy="22" r="2.5" fill="#2563eb"/>
+  <circle cx="29" cy="22" r="2.5" fill="#2563eb"/>
+  <path d="M20 27c1.5 2 6.5 2 8 0" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+  <rect x="8" y="22" width="4" height="8" rx="2" fill="#60a5fa"/>
+  <rect x="36" y="22" width="4" height="8" rx="2" fill="#60a5fa"/>
+</svg>
+        </button>
+    </div>
+    <div id="chatPopup" class="hidden">
+        <div class="header">
+            <span>T-TECK Assistant</span>
+            <button id="closeChat" class="close-btn" aria-label="Close chat">✕</button>
+        </div>
+        <div id="chatMessages"></div>
+        <div class="input-area">
+            <input id="chatInput" type="text" placeholder="Type your question...">
+          <!-- ...existing code... -->
+<button id="sendMessage" aria-label="Send message">
+    <!-- Paper Plane SVG Icon -->
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 21L23 12L2 3V10L17 12L2 14V21Z" fill="#25d366"/>
+    </svg>
+</button>
+<!-- ...existing code... -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" data-aos="#">
+        <p>📍 123 Mbari Street | 📞 +2347012874256 | 📧 info@tteckschool.com</p>
+        <p>© 2025 T-TECK School. All rights reserved.</p>
+    </footer>
+  <!-- Link to script.js -->
+    <script src="script.js"></script>
+    
+    // --- AOS Initialization ---
+    // Ensure you link the AOS library in your HTML <head> before script.js
+     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init();
+
+        // Form submission handler
+        document.getElementById("enrollForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const name = this.querySelector('input[name="name"]').value;
+            const email = this.querySelector('input[name="email"]').valuesemester
+            const course = this.querySelector('select[name="course"]').value;
+            const message = this.querySelector('textarea[name="message"]').value;
+
+            // Save to localStorage
+            const enrollments = JSON.parse(localStorage.getItem("enrollments") || "[]");
+            enrollments.push({
+                id: enrollments.length + 1,
+                name,
+                email,
+                course,
+                message
+            });
+            localStorage.setItem("enrollments", JSON.stringify(enrollments));
+
+            // Proceed with Formspree submission
+            this.submit();
+        });
+
+        // Slider functionality
+        let currentSlide = 0;
+        const slides = document.querySelectorAll(".slide");
+        const totalSlides = slides.length;
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            slides[currentSlide].classList.remove("active");
+            currentSlide = (currentSlide + 1) % totalSlides;
+            slides[currentSlide].classList.add("active");
+        });
+
+        document.getElementById("prevBtn").addEventListener("click", () => {
+            slides[currentSlide].classList.remove("active");
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add("active");
+        });
+
+        // Hamburger menu toggle
+        document.getElementById("hamburger").addEventListener("click", () => {
+            const navLinks = document.getElementById("nav-links");
+            navLinks.classList.toggle("active");
+        });
+
+        // Chat functionality
+        const chatToggle = document.getElementById("chatToggle");
+        const chatPopup = document.getElementById("chatPopup");
+        const closeChat = document.getElementById("closeChat");
+        const chatInput = document.getElementById("chatInput");
+        const sendMessage = document.getElementById("sendMessage");
+        const chatMessages = document.getElementById("chatMessages");
+
+        chatToggle.addEventListener("click", () => {
+            chatPopup.classList.toggle("hidden");
+        });
+
+        closeChat.addEventListener("click", () => {
+            chatPopup.classList.add("hidden");
+        });
+
+        // Load chat messages
+        let chats = JSON.parse(localStorage.getItem("chats") || "[]");
+        function updateChatMessages() {
+            chatMessages.innerHTML = '';
+            chats.forEach(chat => {
+                const messageDiv = document.createElement("div");
+                messageDiv.className = chat.sender === "user" ? "user-message" : chat.sender === "ai" ? "ai-message" : "admin-message";
+                messageDiv.innerHTML = `<p>${chat.message}</p>`;
+                chatMessages.appendChild(messageDiv);
+            });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        updateChatMessages();
+
+        // Check admin status
+        function isAdminOnline() {
+            const status = localStorage.getItem("adminStatus") || "offline";
+            return status === "online";
+        }
+
+        // AI response logic
+        function getAIResponse(message) {
+            const msg = message.toLowerCase();
+            if (msg.includes("course") || msg.includes("courses")) {
+                return "We offer Web Development, Cybersecurity, and Software Development courses. Visit the 'Courses' section for details!";
+            } else if (msg.includes("instructor") || msg.includes("instructors")) {
+                return "Our instructors include Jane Doe (Senior Web Developer) and John Smith (Cybersecurity Expert). Check the 'Instructors' section!";
+            } else if (msg.includes("enroll") || msg.includes("enrollment")) {
+                return "To enroll, fill out the form in the 'Enroll Now' section with your name, email, and preferred course.";
+            } else {
+                return "I'm here to help! Could you clarify your question or ask about our courses, instructors, or enrollment?";
+            }
+        }
+
+        // Send message
+        sendMessage.addEventListener("click", () => {
+            const message = chatInput.value.trim();
+            if (message) {
+                chats.push({ id: chats.length + 1, sender: "user", message });
+                localStorage.setItem("chats", JSON.stringify(chats));
+                updateChatMessages();
+
+                // Simulate admin or AI response
+                setTimeout(() => {
+                    const aiResponse = getAIResponse(message);
+                    chats.push({ id: chats.length + 1, sender: "ai", message: aiResponse });
+                    localStorage.setItem("chats", JSON.stringify(chats));
+                    updateChatMessages();
+                }, 1000);
+
+                chatInput.value = "";
+            }
+        });
+
+        // Allow Enter key to send message
+        chatInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                sendMessage.click();
+            }
+        });
+
+        // Periodically check for new admin responses
+        setInterval(() => {
+            const updatedChats = JSON.parse(localStorage.getItem("chats") || "[]");
+            if (updatedChats.length !== chats.length) {
+                chats = updatedChats;
+                updateChatMessages();
+            }
+        }, 5000);
+
+ // --- AOS (Animate On Scroll) Initialization ---
+    // Ensure AOS library is loaded before initializing
+    AOS.init({
+        duration: 1000, 
+        easing: 'ease-out', 
+        once: true,    // Animation happens only once per element
+        offset: 50,    // Offset (in px) from the top of the screen when an element should start animating
+        delay: 0,      // Global delay for elements (can be overridden by data-aos-delay)
+    });
+      
+    </script>
+</body>
+</html>

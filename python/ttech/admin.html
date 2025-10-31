@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T-TECK Academy Admin Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to override or extend Tailwind */
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            border-radius: 0.5rem; /* rounded-lg */
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* shadow-lg */
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50; /* Dark blue-gray */
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            border-top-left-radius: 0.5rem;
+            border-bottom-left-radius: 0.5rem;
+        }
+
+        .sidebar-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #ecf0f1; /* Light gray */
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #ecf0f1;
+            text-decoration: none;
+            border-radius: 0.375rem; /* rounded-md */
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: #34495e; /* Slightly lighter blue-gray */
+        }
+
+        .main-content {
+            flex-grow: 1;
+            background-color: #ecf0f1; /* Lighter gray */
+            padding: 2rem;
+            border-top-right-radius: 0.5rem;
+            border-bottom-right-radius: 0.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #bdc3c7; /* Light border */
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .admin-status label {
+            margin-right: 0.5rem;
+            color: #34495e;
+        }
+
+        .admin-status select {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid #bdc3c7;
+            background-color: white;
+            color: #34495e;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #3498db; /* Blue accent */
+            padding-bottom: 0.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dashboard-card {
+            background-color: #3498db; /* Blue */
+            color: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-card p {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            overflow: hidden; /* Ensures rounded corners on table */
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+            color: #34495e;
+        }
+
+        th {
+            background-color: #f8f9fa; /* Light background for headers */
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .add-button {
+            background-color: #2ecc71; /* Green */
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-button:hover {
+            background-color: #27ae60;
+        }
+
+        .edit-button, .delete-button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .edit-button {
+            background-color: #f39c12; /* Orange */
+            color: white;
+        }
+
+        .edit-button:hover {
+            background-color: #e67e22;
+        }
+
+        .delete-button {
+            background-color: #e74c3c; /* Red */
+            color: white;
+        }
+
+        .delete-button:hover {
+            background-color: #c0392b;
+        }
+
+        /* Chat styles */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #bdc3c7;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            background-color: #fdfdfd;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            max-height: 400px;
+            background-color: #fcfcfc;
+        }
+
+        .chat-message {
+            margin-bottom: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user {
+            background-color: #e0e0e0; /* Light gray for user */
+            align-self: flex-start;
+            margin-right: auto;
+        }
+
+        .chat-message.admin {
+            background-color: #d1ecf1; /* Light blue for admin */
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .chat-message.ai {
+            background-color: #f9f9f9; /* Off-white for AI */
+            border: 1px solid #e0e0e0;
+            align-self: flex-start;
+            margin-right: auto;
+        }
+
+        .message-content {
+            margin: 0;
+            color: #34495e;
+        }
+
+        .chat-input-container {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #bdc3c7;
+            background-color: white;
+        }
+
+        .chat-input-container input {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #bdc3c7;
+            border-radius: 0.375rem;
+            margin-right: 0.5rem;
+            color: #34495e;
+        }
+
+        .chat-input-container button {
+            background-color: #3498db;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .chat-input-container button:hover {
+            background-color: #2980b9;
+        }
+
+        .badge {
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 9999px; /* Full rounded */
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+            display: inline-block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+
+        .modal-content input,
+        .modal-content textarea {
+            width: calc(100% - 2rem);
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #bdc3c7;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            color: #34495e;
+        }
+
+        .modal-content textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .modal-buttons button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .modal-buttons .save-button {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .modal-buttons .save-button:hover {
+            background-color: #2980b9;
+        }
+
+        .modal-buttons .cancel-button {
+            background-color: #95a5a6; /* Gray */
+            color: white;
+        }
+
+        .modal-buttons .cancel-button:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100%;
+            background-color: #f4f7f6;
+        }
+
+        .login-box {
+            background-color: white;
+            padding: 3rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+        }
+
+        .login-box input {
+            width: calc(100% - 2rem);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #bdc3c7;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            color: #34495e;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1.125rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            margin-bottom: 1rem;
+        }
+
+        .login-box button:hover {
+            background-color: #2980b9;
+        }
+
+        .login-box .reset-button {
+            background-color: #95a5a6;
+            color: white;
+            font-size: 0.9rem;
+            padding: 0.75rem;
+        }
+
+        .login-box .reset-button:hover {
+            background-color: #7f8c8d;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                border-radius: 0;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-bottom-left-radius: 0;
+                border-top-right-radius: 0.5rem;
+                padding-bottom: 1rem;
+            }
+
+            .sidebar-nav ul {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .sidebar-nav li {
+                margin: 0.5rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+                border-top-right-radius: 0;
+                border-bottom-left-radius: 0.5rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                margin-bottom: 1rem;
+            }
+
+            .admin-status {
+                margin-top: 1rem;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <h2>Admin Login</h2>
+            <input type="text" id="username" placeholder="Username" class="rounded-md border p-3 w-full mb-4">
+            <input type="password" id="password" placeholder="Password" class="rounded-md border p-3 w-full mb-4">
+            <p id="loginError" class="error-message hidden"></p>
+            <button id="loginButton" class="rounded-md py-3 font-bold">Login</button>
+            <button id="resetButton" class="reset-button rounded-md py-2 px-4 mt-2">Forgot Password?</button>
+        </div>
+    </div>
+
+    <div id="adminDashboard" class="container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">T-TECK Admin</div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#dashboard" class="nav-link active">Dashboard</a></li>
+                    <li><a href="#chats" class="nav-link chat-link">Chats <span id="newMessageBadge" class="badge hidden">0</span></a></li>
+                    <li><a href="#courses" class="nav-link">Courses</a></li>
+                    <li><a href="#instructors" class="nav-link">Instructors</a></li>
+                    <li><a href="#enrollments" class="nav-link">Enrollments</a></li>
+                    <li><a href="#blog" class="nav-link">Blog Posts</a></li>
+                    <li><a href="#" class="nav-link" id="logoutButton">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Admin Dashboard</h1>
+                <div class="admin-status">
+                    <label>Admin Status:</label>
+                    <select id="adminStatus" class="rounded-md p-2 border">
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section">
+                <h2 class="section-title">Overview</h2>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Total Courses</h3>
+                        <p id="totalCoursesCount">0</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Total Instructors</h3>
+                        <p id="totalInstructorsCount">0</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Pending Enrollments</h3>
+                        <p id="enrollmentCount">0</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Pending Chats</h3>
+                        <p id="chatCount">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chats Section -->
+            <section id="chats" class="section hidden">
+                <h2 class="section-title">Manage Chats</h2>
+                <div class="chat-container">
+                    <div id="chatMessages" class="chat-messages"></div>
+                    <div class="chat-input-container">
+                        <input id="adminChatInput" type="text" placeholder="Type your response..." class="rounded-md border p-2 flex-grow">
+                        <button id="sendAdminMessage" class="rounded-md px-4 py-2">Send</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Courses Section -->
+            <section id="courses" class="section hidden">
+                <h2 class="section-title">Manage Courses</h2>
+                <div class="table-container">
+                    <button class="add-button" onclick="openModal('courseModal')">Add Course</button>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="courseTable">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Instructors Section -->
+            <section id="instructors" class="section hidden">
+                <h2 class="section-title">Manage Instructors</h2>
+                <div class="table-container">
+                    <button class="add-button" onclick="openModal('instructorModal')">Add Instructor</button>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Title</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="instructorTable">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Enrollments Section -->
+            <section id="enrollments" class="section hidden">
+                <h2 class="section-title">Manage Enrollments</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Course</th>
+                                <th>Message</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="enrollmentTable">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Blog Posts Section -->
+            <section id="blog" class="section hidden">
+                <h2 class="section-title">Manage Blog Posts</h2>
+                <div class="table-container">
+                    <button class="add-button" onclick="openModal('blogModal')">Add Blog Post</button>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Content Preview</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blogTable">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals for Adding/Editing Content -->
+    <div id="courseModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="courseModalTitle">Add Course</h2>
+            <input id="courseId" type="hidden">
+            <input id="courseTitle" type="text" placeholder="Course Title">
+            <textarea id="courseDesc" placeholder="Course Description"></textarea>
+            <div class="modal-buttons">
+                <button class="cancel-button" onclick="closeModal('courseModal')">Cancel</button>
+                <button class="save-button" onclick="saveCourse()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="instructorModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="instructorModalTitle">Add Instructor</h2>
+            <input id="instructorId" type="hidden">
+            <input id="instructorName" type="text" placeholder="Instructor Name">
+            <input id="instructorTitle" type="text" placeholder="Instructor Title">
+            <div class="modal-buttons">
+                <button class="cancel-button" onclick="closeModal('instructorModal')">Cancel</button>
+                <button class="save-button" onclick="saveInstructor()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="blogModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="blogModalTitle">Add Blog Post</h2>
+            <input id="blogPostId" type="hidden">
+            <input id="blogTitle" type="text" placeholder="Blog Title">
+            <textarea id="blogContent" placeholder="Blog Content"></textarea>
+            <div class="modal-buttons">
+                <button class="cancel-button" onclick="closeModal('blogModal')">Cancel</button>
+                <button class="save-button" onclick="saveBlogPost()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Message Modal -->
+    <div id="messageModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="messageModalTitle"></h2>
+            <p id="messageModalText"></p>
+            <div class="modal-buttons justify-center">
+                <button class="save-button" onclick="closeModal('messageModal')">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Reset Modal -->
+    <div id="resetPasswordModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Password Reset</h2>
+            <p id="resetQuestion" class="mb-4 text-lg text-gray-700">What is the name of your father?</p>
+            <input type="text" id="fatherName" placeholder="Father's Name" class="rounded-md border p-3 w-full mb-4">
+            <p id="resetError" class="error-message hidden"></p>
+            <div id="newCredentialsFields" class="hidden">
+                <input type="text" id="newUsername" placeholder="New Username" class="rounded-md border p-3 w-full mb-4">
+                <input type="password" id="newPassword" placeholder="New Password" class="rounded-md border p-3 w-full mb-4">
+            </div>
+            <div class="modal-buttons justify-center">
+                <button class="save-button" id="submitFatherName">Submit</button>
+                <button class="cancel-button" onclick="closeModal('resetPasswordModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default admin credentials
+        const DEFAULT_ADMIN_USERNAME = "Eben";
+        const DEFAULT_ADMIN_PASSWORD = "david";
+        const RESET_QUESTION_ANSWER = "john smith";
+
+        // Global data storage (will be loaded/saved from localStorage)
+        let courses = [];
+        let instructors = [];
+        let blogPosts = [];
+        let enrollments = [];
+        let chats = [];
+        let adminUser = {
+            username: localStorage.getItem('adminUsername') || DEFAULT_ADMIN_USERNAME,
+            password: localStorage.getItem('adminPassword') || DEFAULT_ADMIN_PASSWORD
+        };
+
+        // --- Utility Functions ---
+        function showMessageModal(title, text) {
+            document.getElementById('messageModalTitle').textContent = title;
+            document.getElementById('messageModalText').textContent = text;
+            openModal('messageModal');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove("hidden");
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add("hidden");
+            // Clear inputs when closing modals, especially for add/edit
+            if (modalId === 'courseModal') {
+                document.getElementById('courseId').value = '';
+                document.getElementById('courseTitle').value = '';
+                document.getElementById('courseDesc').value = '';
+            } else if (modalId === 'instructorModal') {
+                document.getElementById('instructorId').value = '';
+                document.getElementById('instructorName').value = '';
+                document.getElementById('instructorTitle').value = '';
+            } else if (modalId === 'blogModal') {
+                document.getElementById('blogPostId').value = '';
+                document.getElementById('blogTitle').value = '';
+                document.getElementById('blogContent').value = '';
+            } else if (modalId === 'resetPasswordModal') {
+                document.getElementById('fatherName').value = '';
+                document.getElementById('newUsername').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('newCredentialsFields').classList.add('hidden');
+                document.getElementById('resetError').classList.add('hidden');
+                document.getElementById('submitFatherName').textContent = 'Submit';
+                document.getElementById('submitFatherName').onclick = submitFatherName; // Reset click handler
+            }
+        }
+
+        // --- Persistence (localStorage) ---
+        function loadData() {
+            courses = JSON.parse(localStorage.getItem("courses") || `[
+                { "id": 1, "title": "Web Development", "description": "Build sites using HTML, CSS, JavaScript, and frameworks like React." },
+                { "id": 2, "title": "Cybersecurity", "description": "Learn ethical hacking, network security, and defense against threats." },
+                { "id": 3, "title": "Software Development", "description": "Master Python, Java, C# and development best practices." }
+            ]`);
+            instructors = JSON.parse(localStorage.getItem("instructors") || `[
+                { "id": 1, "name": "Jane Doe", "title": "Senior Web Developer" },
+                { "id": 2, "name": "John Smith", "title": "Cybersecurity Expert" }
+            ]`);
+            blogPosts = JSON.parse(localStorage.getItem("blogPosts") || `[
+                { "id": 1, "title": "Why Cybersecurity Matters in 2025", "content": "Cyber threats are rising. Discover career opportunities and challenges." },
+                { "id": 2, "title": "Top 5 JavaScript Frameworks", "content": "React, Vue, Angular & more. What should you learn first?" }
+            ]`);
+            enrollments = JSON.parse(localStorage.getItem("enrollments") || "[]");
+            chats = JSON.parse(localStorage.getItem("chats") || "[]");
+        }
+
+        function saveData() {
+            localStorage.setItem("courses", JSON.stringify(courses));
+            localStorage.setItem("instructors", JSON.stringify(instructors));
+            localStorage.setItem("blogPosts", JSON.stringify(blogPosts));
+            localStorage.setItem("enrollments", JSON.stringify(enrollments));
+            localStorage.setItem("chats", JSON.stringify(chats));
+            localStorage.setItem("adminUsername", adminUser.username);
+            localStorage.setItem("adminPassword", adminUser.password);
+        }
+
+        // --- Populate Tables & Update Counts ---
+        function populateTable(tableId, data, fields, actions) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = '';
+            data.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = fields.map(field => {
+                    let content = item[field];
+                    // Truncate content for blog table preview
+                    if (tableId === "blogTable" && field === "content" && content.length > 50) {
+                        content = content.substring(0, 50) + "...";
+                    }
+                    return `<td>${content}</td>`;
+                }).join('') +
+                `<td>${actions(item)}</td>`;
+                table.appendChild(row);
+            });
+        }
+
+        function updateCounts() {
+            document.getElementById("totalCoursesCount").textContent = courses.length;
+            document.getElementById("totalInstructorsCount").textContent = instructors.length;
+            document.getElementById("enrollmentCount").textContent = enrollments.length;
+            const userChats = chats.filter(chat => chat.sender === "user"); // Count all user chats
+            const adminRepliedChats = chats.filter(chat => chat.sender === "admin");
+
+            // Only count user chats that don't have a direct admin reply following them
+            let unreadChatsCount = 0;
+            const uniqueUserChatIds = new Set(userChats.map(chat => chat.id));
+            uniqueUserChatIds.forEach(id => {
+                const userMessage = userChats.find(chat => chat.id === id);
+                const adminReply = adminRepliedChats.find(chat => chat.id === id && chat.timestamp > userMessage.timestamp);
+                if (!adminReply) {
+                    unreadChatsCount++;
+                }
+            });
+
+
+            document.getElementById("chatCount").textContent = unreadChatsCount;
+            const badge = document.getElementById("newMessageBadge");
+            badge.textContent = unreadChatsCount;
+            badge.classList.toggle("hidden", unreadChatsCount === 0);
+        }
+
+        function updateChatMessages() {
+            const chatMessages = document.getElementById("chatMessages");
+            chatMessages.innerHTML = '';
+            chats.forEach(chat => {
+                const messageDiv = document.createElement("div");
+                messageDiv.className = `chat-message ${chat.sender} flex`;
+                // Add alignment based on sender
+                if (chat.sender === "admin") {
+                    messageDiv.classList.add('justify-end');
+                } else {
+                    messageDiv.classList.add('justify-start');
+                }
+
+                const senderLabel = chat.sender === "user" ? "User" : chat.sender === "ai" ? "AI" : "Admin";
+                messageDiv.innerHTML = `
+                    <div class="p-3 rounded-lg max-w-xs ${chat.sender === 'user' ? 'bg-blue-100 text-blue-800' : chat.sender === 'admin' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                        <strong class="font-semibold">${senderLabel}:</strong> ${chat.message}
+                    </div>
+                `;
+                chatMessages.appendChild(messageDiv);
+            });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // --- CRUD Operations ---
+        function addCourse() {
+            const title = document.getElementById("courseTitle").value.trim();
+            const desc = document.getElementById("courseDesc").value.trim();
+            if (title && desc) {
+                const newId = courses.length > 0 ? Math.max(...courses.map(c => c.id)) + 1 : 1;
+                courses.push({ id: newId, title, description: desc });
+                saveData();
+                renderAllTables();
+                closeModal("courseModal");
+            } else {
+                showMessageModal("Input Error", "Please fill in both the course title and description.");
+            }
+        }
+
+        function saveCourse() {
+            const id = document.getElementById('courseId').value;
+            const title = document.getElementById("courseTitle").value.trim();
+            const desc = document.getElementById("courseDesc").value.trim();
+
+            if (!title || !desc) {
+                showMessageModal("Input Error", "Please fill in both the course title and description.");
+                return;
+            }
+
+            if (id) {
+                // Edit existing course
+                const index = courses.findIndex(c => c.id == id);
+                if (index !== -1) {
+                    courses[index] = { id: parseInt(id), title, description: desc };
+                    showMessageModal("Success", "Course updated successfully!");
+                }
+            } else {
+                // Add new course
+                const newId = courses.length > 0 ? Math.max(...courses.map(c => c.id)) + 1 : 1;
+                courses.push({ id: newId, title, description: desc });
+                showMessageModal("Success", "Course added successfully!");
+            }
+            saveData();
+            renderAllTables();
+            closeModal("courseModal");
+        }
+
+        function editCourse(id) {
+            const course = courses.find(c => c.id === id);
+            if (course) {
+                document.getElementById('courseModalTitle').textContent = 'Edit Course';
+                document.getElementById('courseId').value = course.id;
+                document.getElementById('courseTitle').value = course.title;
+                document.getElementById('courseDesc').value = course.description;
+                openModal('courseModal');
+            }
+        }
+
+        function deleteCourse(id) {
+            courses = courses.filter(c => c.id !== id);
+            saveData();
+            renderAllTables();
+            showMessageModal("Deleted", `Course ID ${id} deleted.`);
+        }
+
+        function addInstructor() {
+            const name = document.getElementById("instructorName").value.trim();
+            const title = document.getElementById("instructorTitle").value.trim();
+            if (name && title) {
+                const newId = instructors.length > 0 ? Math.max(...instructors.map(i => i.id)) + 1 : 1;
+                instructors.push({ id: newId, name, title });
+                saveData();
+                renderAllTables();
+                closeModal("instructorModal");
+            } else {
+                showMessageModal("Input Error", "Please fill in both the instructor name and title.");
+            }
+        }
+
+        function saveInstructor() {
+            const id = document.getElementById('instructorId').value;
+            const name = document.getElementById("instructorName").value.trim();
+            const title = document.getElementById("instructorTitle").value.trim();
+
+            if (!name || !title) {
+                showMessageModal("Input Error", "Please fill in both the instructor name and title.");
+                return;
+            }
+
+            if (id) {
+                // Edit existing instructor
+                const index = instructors.findIndex(i => i.id == id);
+                if (index !== -1) {
+                    instructors[index] = { id: parseInt(id), name, title };
+                    showMessageModal("Success", "Instructor updated successfully!");
+                }
+            } else {
+                // Add new instructor
+                const newId = instructors.length > 0 ? Math.max(...instructors.map(i => i.id)) + 1 : 1;
+                instructors.push({ id: newId, name, title });
+                showMessageModal("Success", "Instructor added successfully!");
+            }
+            saveData();
+            renderAllTables();
+            closeModal("instructorModal");
+        }
+
+        function editInstructor(id) {
+            const instructor = instructors.find(i => i.id === id);
+            if (instructor) {
+                document.getElementById('instructorModalTitle').textContent = 'Edit Instructor';
+                document.getElementById('instructorId').value = instructor.id;
+                document.getElementById('instructorName').value = instructor.name;
+                document.getElementById('instructorTitle').value = instructor.title;
+                openModal('instructorModal');
+            }
+        }
+
+        function deleteInstructor(id) {
+            instructors = instructors.filter(i => i.id !== id);
+            saveData();
+            renderAllTables();
+            showMessageModal("Deleted", `Instructor ID ${id} deleted.`);
+        }
+
+        function deleteEnrollment(id) {
+            enrollments = enrollments.filter(e => e.id !== id);
+            saveData();
+            renderAllTables();
+            showMessageModal("Deleted", `Enrollment ID ${id} deleted.`);
+        }
+
+        // Edit Enrollment placeholder - for a real app, this would open a modal with details
+        function editEnrollment(id) {
+            const enrollment = enrollments.find(e => e.id === id);
+            if (enrollment) {
+                // In a real application, you would open a modal here to edit the enrollment details.
+                // For this example, we'll just show the details in a message.
+                showMessageModal("Edit Enrollment", `Editing Enrollment ID: ${enrollment.id}\nName: ${enrollment.name}\nEmail: ${enrollment.email}\nCourse: ${enrollment.course}\nMessage: ${enrollment.message}`);
+            }
+        }
+
+
+        function addBlogPost() {
+            const title = document.getElementById("blogTitle").value.trim();
+            const content = document.getElementById("blogContent").value.trim();
+            if (title && content) {
+                const newId = blogPosts.length > 0 ? Math.max(...blogPosts.map(b => b.id)) + 1 : 1;
+                blogPosts.push({ id: newId, title, content });
+                saveData();
+                renderAllTables();
+                closeModal("blogModal");
+            } else {
+                showMessageModal("Input Error", "Please fill in both the blog title and content.");
+            }
+        }
+
+        function saveBlogPost() {
+            const id = document.getElementById('blogPostId').value;
+            const title = document.getElementById("blogTitle").value.trim();
+            const content = document.getElementById("blogContent").value.trim();
+
+            if (!title || !content) {
+                showMessageModal("Input Error", "Please fill in both the blog title and content.");
+                return;
+            }
+
+            if (id) {
+                // Edit existing blog post
+                const index = blogPosts.findIndex(b => b.id == id);
+                if (index !== -1) {
+                    blogPosts[index] = { id: parseInt(id), title, content };
+                    showMessageModal("Success", "Blog post updated successfully!");
+                }
+            } else {
+                // Add new blog post
+                const newId = blogPosts.length > 0 ? Math.max(...blogPosts.map(b => b.id)) + 1 : 1;
+                blogPosts.push({ id: newId, title, content });
+                showMessageModal("Success", "Blog post added successfully!");
+            }
+            saveData();
+            renderAllTables();
+            closeModal("blogModal");
+        }
+
+        function editBlogPost(id) {
+            const blogPost = blogPosts.find(b => b.id === id);
+            if (blogPost) {
+                document.getElementById('blogModalTitle').textContent = 'Edit Blog Post';
+                document.getElementById('blogPostId').value = blogPost.id;
+                document.getElementById('blogTitle').value = blogPost.title;
+                document.getElementById('blogContent').value = blogPost.content;
+                openModal('blogModal');
+            }
+        }
+
+        function deleteBlogPost(id) {
+            blogPosts = blogPosts.filter(b => b.id !== id);
+            saveData();
+            renderAllTables();
+            showMessageModal("Deleted", `Blog post ID ${id} deleted.`);
+        }
+
+        // --- Chat Functionality ---
+        const adminChatInput = document.getElementById("adminChatInput");
+        const sendAdminMessage = document.getElementById("sendAdminMessage");
+
+        sendAdminMessage.addEventListener("click", () => {
+            const message = adminChatInput.value.trim();
+            if (message) {
+                const newId = chats.length > 0 ? Math.max(...chats.map(c => c.id)) + 1 : 1;
+                chats.push({ id: newId, sender: "admin", message, timestamp: Date.now() });
+                saveData();
+                updateChatMessages();
+                updateCounts();
+                adminChatInput.value = "";
+            }
+        });
+
+        adminChatInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                sendAdminMessage.click();
+            }
+        });
+
+        // --- Admin Status Toggle ---
+        const adminStatus = document.getElementById("adminStatus");
+        adminStatus.value = localStorage.getItem("adminStatus") || "offline";
+        adminStatus.addEventListener("change", () => {
+            localStorage.setItem("adminStatus", adminStatus.value);
+            showMessageModal("Admin Status", `Your status has been set to: ${adminStatus.value}`);
+        });
+
+        // --- Navigation & View Management ---
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`.nav-link[href="#${sectionId}"]`).classList.add('active');
+
+            if (sectionId === 'chats') {
+                updateChatMessages(); // Ensure chats are up-to-date when navigating
+            }
+        }
+
+        document.querySelectorAll('.sidebar-nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1); // Remove '#'
+                if (targetId === '') { // Logout button
+                    logout();
+                } else {
+                    showSection(targetId);
+                }
+            });
+        });
+
+        function renderAllTables() {
+            populateTable("courseTable", courses, ["id", "title", "description"], item => `
+                <button class="edit-button" onclick="editCourse(${item.id})">Edit</button>
+                <button class="delete-button" onclick="deleteCourse(${item.id})">Delete</button>
+            `);
+            populateTable("instructorTable", instructors, ["id", "name", "title"], item => `
+                <button class="edit-button" onclick="editInstructor(${item.id})">Edit</button>
+                <button class="delete-button" onclick="deleteInstructor(${item.id})">Delete</button>
+            `);
+            populateTable("enrollmentTable", enrollments, ["id", "name", "email", "course", "message"], item => `
+                <button class="edit-button" onclick="editEnrollment(${item.id})">Edit</button>
+                <button class="delete-button" onclick="deleteEnrollment(${item.id})">Delete</button>
+            `);
+            populateTable("blogTable", blogPosts, ["id", "title", "content"], item => `
+                <button class="edit-button" onclick="editBlogPost(${item.id})">Edit</button>
+                <button class="delete-button" onclick="deleteBlogPost(${item.id})">Delete</button>
+            `);
+            updateCounts();
+        }
+
+        // --- Login & Authentication ---
+        function showLoginPage() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            renderAllTables(); // Initialize tables and counts on login
+            showSection('dashboard'); // Show dashboard by default
+        }
+
+        function login() {
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+            const loginError = document.getElementById('loginError');
+
+            if (usernameInput === adminUser.username && passwordInput === adminUser.password) {
+                localStorage.setItem('isLoggedIn', 'true');
+                loginError.classList.add('hidden');
+                showAdminDashboard();
+            } else {
+                loginError.textContent = 'Invalid username or password.';
+                loginError.classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            showMessageModal("Logged Out", "You have been successfully logged out.");
+            showLoginPage();
+        }
+
+        // Password Reset
+        const resetButton = document.getElementById('resetButton');
+        const submitFatherNameButton = document.getElementById('submitFatherName');
+
+        resetButton.addEventListener('click', () => {
+            openModal('resetPasswordModal');
+        });
+
+        function submitFatherName() {
+            const fatherNameInput = document.getElementById('fatherName').value.trim().toLowerCase();
+            const resetError = document.getElementById('resetError');
+            const newCredentialsFields = document.getElementById('newCredentialsFields');
+            const submitButton = document.getElementById('submitFatherName');
+
+            if (fatherNameInput === RESET_QUESTION_ANSWER) {
+                resetError.classList.add('hidden');
+                newCredentialsFields.classList.remove('hidden');
+                submitButton.textContent = 'Update Credentials';
+                submitButton.onclick = updateCredentials; // Change handler to update credentials
+            } else {
+                resetError.textContent = 'Incorrect answer. Please try again.';
+                resetError.classList.remove('hidden');
+            }
+        }
+
+        function updateCredentials() {
+            const newUsername = document.getElementById('newUsername').value.trim();
+            const newPassword = document.getElementById('newPassword').value.trim();
+            const resetError = document.getElementById('resetError');
+
+            if (newUsername && newPassword) {
+                adminUser.username = newUsername;
+                adminUser.password = newPassword;
+                saveData(); // Save new credentials
+                showMessageModal("Success", "Username and password updated successfully!");
+                closeModal('resetPasswordModal');
+            } else {
+                resetError.textContent = 'Please enter both new username and password.';
+                resetError.classList.remove('hidden');
+            }
+        }
+
+
+        // --- Initial Load & Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData(); // Load all data from localStorage
+
+            // Check login status on page load
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                showAdminDashboard();
+            } else {
+                showLoginPage();
+            }
+
+            document.getElementById('loginButton').addEventListener('click', login);
+            document.getElementById('username').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') document.getElementById('password').focus();
+            });
+            document.getElementById('password').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+            document.getElementById('logoutButton').addEventListener('click', logout);
+            document.getElementById('submitFatherName').addEventListener('click', submitFatherName);
+
+            // Refresh chats and enrollments periodically (every 5 seconds)
+            setInterval(() => {
+                const newEnrollments = JSON.parse(localStorage.getItem("enrollments") || "[]");
+                const newChats = JSON.parse(localStorage.getItem("chats") || "[]");
+
+                if (JSON.stringify(newEnrollments) !== JSON.stringify(enrollments)) {
+                    enrollments = newEnrollments;
+                    populateTable("enrollmentTable", enrollments, ["id", "name", "email", "course", "message"], item => `
+                        <button class="edit-button" onclick="editEnrollment(${item.id})">Edit</button>
+                        <button class="delete-button" onclick="deleteEnrollment(${item.id})">Delete</button>
+                    `);
+                    updateCounts();
+                }
+
+                if (JSON.stringify(newChats) !== JSON.stringify(chats)) {
+                    chats = newChats;
+                    updateChatMessages();
+                    updateCounts();
+                }
+            }, 5000); // Poll every 5 seconds
+        });
+
+    </script>
+</body>
+</html>
